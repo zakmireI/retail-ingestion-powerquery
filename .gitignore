@@ -1,0 +1,10 @@
+# Full datasets: too big for GitHub, link to the source instead
+data/raw/
+data/monthly/
+
+# Excel temporary lock files (created while a workbook is open)
+~$*.xlsx
+
+# Python
+__pycache__/
+.venv/
