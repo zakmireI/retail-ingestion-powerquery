@@ -1,10 +1,31 @@
-# Full datasets: too big for GitHub, link to the source instead
+# ==== Secrets: NEVER commit these ====
+.env
+.env.*
+# ...except the template, which holds no real values
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ==== Data: too big or private, link to the source instead ====
 data/raw/
 data/monthly/
 
-# Excel temporary lock files (created while a workbook is open)
-~$*.xlsx
-
-# Python
-__pycache__/
+# ==== Python ====
 .venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ==== Excel temp/lock files (created while a workbook is open) ====
+~$*.xlsx
+~$*.xlsm
+
+# ==== Editor & OS clutter ====
+.vscode/
+Thumbs.db
+desktop.ini
+
+# ==== Logs ====
+*.log
