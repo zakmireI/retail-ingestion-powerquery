@@ -38,3 +38,24 @@
 - **Decision:** `stg_sales_raw` stays all-text; `stg_sales_typed` sets explicit types with culture `en-US`. IDs and codes (`Invoice`, `StockCode`, `Customer ID`) stay text.
 - **Why:** The source uses `.` decimals and ISO dates; a French Windows locale could misread them. Keeping raw text lets us trace any failed value back to the original.
 - **Checks:** `chk_row_count` = 1,067,371; `chk_type_errors` = 0. Both re-run after every change (regression check).
+
+
+## 2026-12-21: Data quality profile (before cleaning)
+Measured on `stg_sales_typed` (1,067,371 rows) with `profile_data_quality`. Issues overlap.
+
+| Issue | Rows | % |
+|---|---:|---:|
+| Missing Customer ID | 243,007 | 22.77 |
+| Description with leading/trailing spaces | 213,035 | 19.96 |
+| Exact duplicate rows | 34,335 | 3.22 |
+| Negative quantity | 22,950 | 2.15 |
+| Cancelled invoice (starts with C) | 19,494 | 1.83 |
+| Price = 0 | 6,202 | 0.58 |
+| Non-product StockCode | 6,093 | 0.57 |
+| Missing Description | 4,382 | 0.41 |
+| Negative price | 5 | 0.00 |
+
+**Key observations**
+- Duplicates (34,335) match the Python count exactly: two independent tools agree.
+- Negative quantities exceed cancellations by 3,456: some negative rows are not cancellations (likely stock adjustments). To investigate in 1.6.
+- Missing Customer ID is common (~23%): these are still real sales, so they are kept for revenue but must be excluded from customer-level metrics.
