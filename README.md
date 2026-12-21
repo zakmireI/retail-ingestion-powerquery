@@ -83,5 +83,7 @@ Full log with reasoning: [`docs/decisions.md`](docs/decisions.md).
 Excel Power Query (M) · Power Pivot Data Model · Python (pandas) · Git & GitHub
 
 ## Next steps
-- **Project 2:** star schema (fact + customer, product, date, country dimensions) with DAX measures and a dashboard, built on `fct_sales_clean`.
-- **Project 3:** automate a similar pipeline in Python with a database and scheduled runs.
+- **Automated alerts:** fail visibly when a check breaks (row count mismatch, type errors > 0) instead of relying on a manual look.
+- **Schema validation:** detect new, missing or renamed columns in incoming files before they reach staging.
+- **Incremental loads:** process only new monthly files instead of re-reading all 25 on every refresh.
+- **Move to a database:** at this volume Power Query refreshes take minutes; SQL (e.g. DuckDB) would handle it faster and more transparently.
