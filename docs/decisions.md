@@ -59,3 +59,42 @@ Measured on `stg_sales_typed` (1,067,371 rows) with `profile_data_quality`. Issu
 - Duplicates (34,335) match the Python count exactly: two independent tools agree.
 - Negative quantities exceed cancellations by 3,456: some negative rows are not cancellations (likely stock adjustments). To investigate in 1.6.
 - Missing Customer ID is common (~23%): these are still real sales, so they are kept for revenue but must be excluded from customer-level metrics.
+
+
+## 2026-12-21: Classify every row instead of deleting bad data
+- **Decision:** `int_sales_classified` gives each row a `Category` (sale / return / rejected) and a `Reason`. Rules are applied in order; the first match wins:
+  1. missing quantity or price → rejected
+  2. Invoice starts with `C` → **return** (cancellation)
+  3. negative quantity (not a cancellation) → rejected
+  4. negative price → rejected
+  5. zero price → rejected
+  6. StockCode doesn't start with a digit → rejected (non-product code)
+  7. missing description → rejected
+  8. everything else → **sale**
+- **Why:** Nothing is deleted silently. Every excluded row keeps its reason, so the result can be audited.
+
+## 2026-12-21: Deduplicate before cleaning text
+- **Decision:** Exact duplicates are removed first, then text is trimmed and empty Customer IDs become `null`.
+- **Why:** Trimming first could create new duplicates (rows that differed only by spaces) and make the count incomparable with the profile and the Python script (34,335).
+
+## 2026-12-21: Missing Customer ID is not a rejection reason
+- **Decision:** Rows without a Customer ID stay in `fct_sales_clean` (ID set to `null`).
+- **Why:** They are real sales (~23% of rows); dropping them would understate revenue. Customer-level metrics in Project 2 must filter them out.
+
+## 2026-12-21: Non-product codes excluded from product sales
+- **Decision:** Codes like `POST`, `DOT` (postage) and `M` (manual) are rejected as non-product.
+- **Trade-off:** Postage is real income, but it's shipping, not product sales. Excluding it keeps product metrics accurate.
+
+## 2026-12-21: Findings from the rejected rows
+- Negative quantities that are not cancellations have descriptions like `lost`, `damages`, `short`, with price 0: these are **stock adjustments**, not customer returns. This confirms the hypothesis from the profile.
+
+## 2026-12-21: Reconciliation
+| Bucket | Rows |
+|---|---:|
+| sale (`fct_sales_clean`, Data Model) | 1,003,214 |
+| return (`fct_returns`) | 19,104 |
+| rejected (`rej_sales`) | 10,718 |
+| removed duplicates | 34,335 |
+| **Total** | **1,067,371** |
+
+The duplicate count matches the profile and the Python script independently.
