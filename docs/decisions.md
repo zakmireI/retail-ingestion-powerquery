@@ -23,3 +23,18 @@
 - **Decision:** `stg_sales_raw` is loaded as *Only Create Connection*; `chk_row_count` verifies the total.
 - **Why:** 1,067,371 rows exceed Excel's sheet limit (1,048,576). Reconciliation: 1,067,371 ingested = 1,067,371 in source.
 - **Naming:** `stg_` = staging, `chk_` = data quality check.
+
+
+## 2026-12-21: Folder path as a parameter
+- **Decision:** The source folder is stored in the `pFolderPath` parameter, used by `stg_sales_raw` and `Sample File`.
+- **Why:** No hardcoded machine-specific path; anyone can run the project by changing one value.
+
+## 2026-12-21: Defensive file reading
+- **Decision:** Read only `.csv` files; `QuoteStyle.Csv`; no hardcoded column count.
+- **Why:** Stray files in the folder, line breaks inside quoted text, or a schema change must not silently break or truncate the load.
+
+
+## 2026-12-21: Separate raw and typed layers, explicit locale
+- **Decision:** `stg_sales_raw` stays all-text; `stg_sales_typed` sets explicit types with culture `en-US`. IDs and codes (`Invoice`, `StockCode`, `Customer ID`) stay text.
+- **Why:** The source uses `.` decimals and ISO dates; a French Windows locale could misread them. Keeping raw text lets us trace any failed value back to the original.
+- **Checks:** `chk_row_count` = 1,067,371; `chk_type_errors` = 0. Both re-run after every change (regression check).
