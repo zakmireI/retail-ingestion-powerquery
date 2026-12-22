@@ -55,6 +55,7 @@ Full log with reasoning: [`docs/decisions.md`](docs/decisions.md).
 - **Parameterised folder path** and **`.csv`-only filter**: the query runs on any machine and ignores stray files.
 - **Missing Customer ID kept** in sales (real revenue), to be excluded only from customer-level metrics.
 - **Finding:** negative quantities that aren't cancellations are stock adjustments (`lost`, `damages`, `short`), not customer returns.
+- **Finding:** 1,190 cancelled rows were fees, postage or manual adjustments, not products. They are rejected with their own reason, so the return rate isn't inflated.
 
 ## Repository structure
 ```
@@ -87,4 +88,3 @@ Excel Power Query (M) · Power Pivot Data Model · Python (pandas) · Git & GitH
 - **Schema validation:** detect new, missing or renamed columns in incoming files before they reach staging.
 - **Incremental loads:** process only new monthly files instead of re-reading all 25 on every refresh.
 - **Move to a database:** at this volume Power Query refreshes take minutes; SQL (e.g. DuckDB) would handle it faster and more transparently.
-- **Finding:** 1,190 cancelled rows were fees, postage or manual adjustments, not products. They are rejected with their own reason, so the return rate isn't inflated.
