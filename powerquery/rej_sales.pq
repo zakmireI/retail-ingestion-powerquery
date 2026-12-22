@@ -1,6 +1,6 @@
 // rej_sales
 // Rejected rows with the reason they were excluded. Nothing is deleted silently:
-// anyone can audit what was excluded and why. 10,718 rows.
+// anyone can audit what was excluded and why. 11,908 rows.
 let
     Source = int_sales_classified,
     #"Rejected Only" = Table.SelectRows(Source, each [Category] = "rejected"),

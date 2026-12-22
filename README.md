@@ -16,8 +16,8 @@ flowchart LR
     C --> D["stg_sales_typed<br/>explicit types, en-US"]
     D --> E["int_sales_classified<br/>dedupe · trim · Category + Reason"]
     E --> F["fct_sales_clean<br/>1,003,214 rows · Data Model"]
-    E --> G["fct_returns<br/>19,104 rows"]
-    E --> H["rej_sales<br/>10,718 rows + reason"]
+    E --> G["fct_returns<br/>17,914 rows"]
+    E --> H["rej_sales<br/>11,908 rows + reason"]
     C -.-> K1["chk_row_count"]
     D -.-> K2["chk_type_errors"]
     E -.-> K3["chk_classification"]
@@ -40,8 +40,8 @@ The biggest issues: 23% of rows have no Customer ID, 20% have untrimmed descript
 | Bucket | Rows |
 |---|---:|
 | Valid sales (`fct_sales_clean`) | 1,003,214 |
-| Returns (`fct_returns`) | 19,104 |
-| Rejected with reason (`rej_sales`) | 10,718 |
+| Returns (`fct_returns`) | 17,914 |
+| Rejected with reason (`rej_sales`) | 11,908 |
 | Duplicates removed | 34,335 |
 | **Total** | **1,067,371** |
 
@@ -87,3 +87,4 @@ Excel Power Query (M) · Power Pivot Data Model · Python (pandas) · Git & GitH
 - **Schema validation:** detect new, missing or renamed columns in incoming files before they reach staging.
 - **Incremental loads:** process only new monthly files instead of re-reading all 25 on every refresh.
 - **Move to a database:** at this volume Power Query refreshes take minutes; SQL (e.g. DuckDB) would handle it faster and more transparently.
+- **Finding:** 1,190 cancelled rows were fees, postage or manual adjustments, not products. They are rejected with their own reason, so the return rate isn't inflated.

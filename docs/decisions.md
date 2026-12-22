@@ -92,9 +92,18 @@ Measured on `stg_sales_typed` (1,067,371 rows) with `profile_data_quality`. Issu
 | Bucket | Rows |
 |---|---:|
 | sale (`fct_sales_clean`, Data Model) | 1,003,214 |
-| return (`fct_returns`) | 19,104 |
-| rejected (`rej_sales`) | 10,718 |
+| return (`fct_returns`) | 17,914 |
+| rejected (`rej_sales`) | 11,908 |
 | removed duplicates | 34,335 |
 | **Total** | **1,067,371** |
 
 The duplicate count matches the profile and the Python script independently.
+
+## Update (22 Dec 2026): cancelled fees are not returns
+Problem: building the return rate in Project 2 showed that the largest
+"returns" were Amazon fees, bank charges and manual adjustments.
+Cause: the cancellation rule ran before the product code check.
+Fix: a new rule rejects cancelled non-product rows (1,190) with the
+reason "non-product cancellation".
+Result: returns went from 19,104 to 17,914, rejected from 10,718 to
+11,908. Sales and the total (1,067,371) are unchanged.

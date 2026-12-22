@@ -15,9 +15,14 @@ let
         {"Customer ID", each if _ = null or Text.Trim(_) = "" then null else Text.Trim(_), type text}
     }),
 
-    // Rules 1-7: first matching rule wins
+    // Rules 1-8: first matching rule wins
     #"Added Reason" = Table.AddColumn(#"Cleaned Text", "Reason", each
         if [Quantity] = null or [Price] = null then "missing quantity or price"
+        // Cancelled fees, postage and adjustments are not product returns
+        else if [Invoice] <> null and Text.StartsWith([Invoice], "C")
+             and ([StockCode] = null or [StockCode] = ""
+                  or not Text.Contains("0123456789", Text.Start([StockCode], 1)))
+             then "non-product cancellation"
         else if [Invoice] <> null and Text.StartsWith([Invoice], "C") then "cancellation"
         else if [Quantity] < 0 then "negative quantity (not a cancellation)"
         else if [Price] < 0 then "negative price"
